@@ -1,7 +1,8 @@
 # Log output
-Generates a random UUID on startup and prints it with a timestamp to the console every 5 seconds.
+One pod with two containers that share an emptyDir volume mounted at /shared.
+
+- writer: generates a random UUID on startup and appends it with a timestamp to /shared/log.txt every 5 seconds
+- reader: returns the content of that file on GET /status
 
 ## Deploy
-kubectl create deployment log-output --image=turkeymasterr/log-output:1.1
-kubectl logs -f deployment/log-output
-
+kubectl apply -f manifests/

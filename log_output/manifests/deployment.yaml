@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: logoutput-deployment
+
 spec:
   replicas: 1
   selector:
@@ -11,8 +12,21 @@ spec:
     metadata:
       labels:
         app: logoutput
+    
     spec:
-      containers:
-      - name: logoutput
-        image: turkeymasterr/log-output:1.7
+      volumes:
+        - name: log-volume
+          emptyDir: {}
 
+      containers:
+        - name: logoutput-writer
+          image: turkeymasterr/log-output-writer:1.10.1
+          volumeMounts:
+            - name: log-volume
+              mountPath: /shared    
+
+        - name: logoutput-reader
+          image: turkeymasterr/log-output-reader:1.10.1
+          volumeMounts:
+            - name: log-volume
+              mountPath: /shared
