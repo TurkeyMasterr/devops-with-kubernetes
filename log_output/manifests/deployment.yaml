@@ -12,11 +12,14 @@ spec:
     metadata:
       labels:
         app: logoutput
-    
+
     spec:
       volumes:
         - name: log-volume
           emptyDir: {}
+        - name: pingpong-data
+          persistentVolumeClaim:
+            claimName: pp-volumeclaim
 
       containers:
         - name: logoutput-writer
@@ -26,7 +29,9 @@ spec:
               mountPath: /shared    
 
         - name: logoutput-reader
-          image: turkeymasterr/log-output-reader:1.10.1
+          image: turkeymasterr/log-output-reader:1.11
           volumeMounts:
             - name: log-volume
               mountPath: /shared
+            - name: pingpong-data
+              mountPath: /data

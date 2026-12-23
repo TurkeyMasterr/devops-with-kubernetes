@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: pingpong-deployment
+
 spec:
   replicas: 1
   selector:
@@ -11,8 +12,17 @@ spec:
     metadata:
       labels:
         app: pingpong
+    
     spec:
+      volumes:
+      - name: pingpong-data
+        persistentVolumeClaim:
+          claimName: pp-volumeclaim
+
       containers:
       - name: pingpong
-        image: turkeymasterr/ping-pong:1.9
+        image: turkeymasterr/ping-pong:1.11.1
+        volumeMounts:
+        - name: pingpong-data
+          mountPath: /data
         
