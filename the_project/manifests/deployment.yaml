@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: todo-app
+
 spec:
   replicas: 1
   selector:
@@ -11,10 +12,22 @@ spec:
     metadata:
       labels:
         app: todo-app
+
     spec:
+      securityContext:
+        fsGroup: 999
+
+      volumes:
+        - name: todo-volume
+          persistentVolumeClaim:
+            claimName: todo-pvc
+
       containers:
         - name: todo-app
-          image: turkeymasterr/todo-app:1.5
+          image: turkeymasterr/todo-app:1.12
           env:
             - name: PORT
               value: "3000"
+          volumeMounts:
+            - name: todo-volume
+              mountPath: /data
