@@ -1,3 +1,4 @@
+import html
 import os
 import signal
 import sys
@@ -10,16 +11,31 @@ IMAGE_FILE = os.environ.get("IMAGE_FILE", "/data/image.jpg")
 IMAGE_URL = os.environ.get("IMAGE_URL", "https://picsum.photos/1200")
 IMAGE_MAX_AGE = int(os.environ.get("IMAGE_MAX_AGE", 600))  # seconds
 
-PAGE = b"""<!DOCTYPE html>
+# Hardcoded for now: a later exercise will load these from somewhere else
+TODOS = [
+    "Learn how a PersistentVolume works",
+    "Finish chapter 2 of the Kubernetes course",
+    "Apply to five jobs this week",
+]
+TODO_ITEMS = "\n".join(f"      <li>{html.escape(todo)}</li>" for todo in TODOS)
+
+PAGE = f"""<!DOCTYPE html>
 <html>
   <head><meta charset="utf-8"><title>Todo app</title></head>
   <body>
     <h1>Todo app</h1>
     <img src="/image" alt="Random picture" width="600">
+    <div>
+      <input type="text" maxlength="140" placeholder="New todo (max 140 characters)" size="50">
+      <button type="button">Send</button>
+    </div>
+    <ul>
+{TODO_ITEMS}
+    </ul>
     <p>Served from Kubernetes.</p>
   </body>
 </html>
-"""
+""".encode()
 
 
 def fetch_image():
