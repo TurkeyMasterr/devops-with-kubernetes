@@ -1,8 +1,13 @@
+# TODO-APP: serves the web page and the picture, and gets the todos from todo-backend
+# Save as: the_project/todo_app/app.py (replaces the 1.13 version)
+
 import html
+import json
 import os
 import signal
 import sys
 import time
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -11,31 +16,47 @@ IMAGE_FILE = os.environ.get("IMAGE_FILE", "/data/image.jpg")
 IMAGE_URL = os.environ.get("IMAGE_URL", "https://picsum.photos/1200")
 IMAGE_MAX_AGE = int(os.environ.get("IMAGE_MAX_AGE", 600))  # seconds
 
-# Hardcoded for now: a later exercise will load these from somewhere else
-TODOS = [
-    "Learn how a PersistentVolume works",
-    "Finish chapter 2 of the Kubernetes course",
-    "Apply to five jobs this week",
-]
-TODO_ITEMS = "\n".join(f"      <li>{html.escape(todo)}</li>" for todo in TODOS)
+# Full address of the todo-backend list, set in the Deployment
+TODO_BACKEND_URL = os.environ.get("TODO_BACKEND_URL")
 
-PAGE = f"""<!DOCTYPE html>
+PAGE = """<!DOCTYPE html>
 <html>
   <head><meta charset="utf-8"><title>Todo app</title></head>
   <body>
     <h1>Todo app</h1>
     <img src="/image" alt="Random picture" width="600">
-    <div>
-      <input type="text" maxlength="140" placeholder="New todo (max 140 characters)" size="50">
-      <button type="button">Send</button>
-    </div>
-    <ul>
-{TODO_ITEMS}
-    </ul>
+    <form method="post" action="/add">
+      <input type="text" name="todo" required maxlength="140" placeholder="New todo (max 140 characters)" size="50">
+      <button type="submit">Send</button>
+    </form>
+    <!-- TODOS -->
     <p>Served from Kubernetes.</p>
   </body>
 </html>
-""".encode()
+"""
+
+
+def call_backend(new_todo=None):
+    """GET the list from todo-backend, or POST new_todo to it if one is given."""
+    data = None if new_todo is None else json.dumps({"text": new_todo}).encode()
+    # urllib sends a POST when there is data, and a GET when there is none
+    request = urllib.request.Request(
+        TODO_BACKEND_URL, data=data, headers={"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(request, timeout=5) as response:
+        return json.load(response)
+
+
+def render_page():
+    """Build the page with the todos the backend has right now."""
+    try:
+        items = "".join(f"<li>{html.escape(todo['text'])}</li>" for todo in call_backend())
+        todos = f"<ul>{items}</ul>"
+    except (OSError, ValueError) as err:
+        # The picture and the form still work, so show the page and name the problem
+        print(f"Could not get todos from {TODO_BACKEND_URL}: {err}", flush=True)
+        todos = f"<p>Could not load todos: {html.escape(str(err))}</p>"
+    return PAGE.replace("<!-- TODOS -->", todos).encode()
 
 
 def fetch_image():
@@ -58,11 +79,31 @@ def fetch_image():
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
-            self.reply("text/html; charset=utf-8", PAGE)
+            self.reply("text/html; charset=utf-8", render_page())
         elif self.path == "/image":
             self.send_image()
         else:
             self.send_error(404)
+
+    def do_POST(self):
+        # Read the body first, so the connection closes cleanly even on an error
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
+        if self.path != "/add":
+            self.send_error(404)
+            return
+        # The browser sends the form as todo=Buy+milk
+        text = urllib.parse.parse_qs(body).get("todo", [""])[0]
+        try:
+            call_backend(text)
+        except (OSError, ValueError) as err:
+            print(f"Could not save a todo to {TODO_BACKEND_URL}: {err}", flush=True)
+            self.send_error(502, "Todo not saved", str(err))
+            return
+        # Send the browser back to GET /, so a page refresh does not add the todo again
+        self.send_response(303)
+        self.send_header("Location", "/")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def send_image(self):
         if not os.path.exists(IMAGE_FILE) and not fetch_image():
@@ -86,6 +127,10 @@ class Handler(BaseHTTPRequestHandler):
 
 # Python as PID 1 ignores SIGTERM, so without this every pod delete hangs ~30 s
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+
+# Stop at once if a setting is missing, so the problem shows in kubectl logs
+if not TODO_BACKEND_URL:
+    sys.exit("TODO_BACKEND_URL is not set")
 
 # Stop at once if the volume is missing or read-only, so the problem shows in kubectl logs
 folder = os.path.dirname(IMAGE_FILE)

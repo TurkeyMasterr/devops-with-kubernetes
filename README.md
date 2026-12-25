@@ -15,3 +15,4 @@
 - [1.12](https://github.com/TurkeyMasterr/devops-with-kubernetes/tree/1.12)
 - [1.13](https://github.com/TurkeyMasterr/devops-with-kubernetes/tree/1.13)
 - [2.1](https://github.com/TurkeyMasterr/devops-with-kubernetes/tree/2.1)
+- [2.2](https://github.com/TurkeyMasterr/devops-with-kubernetes/tree/2.2)
