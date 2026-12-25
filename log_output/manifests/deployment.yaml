@@ -17,9 +17,6 @@ spec:
       volumes:
         - name: log-volume
           emptyDir: {}
-        - name: pingpong-data
-          persistentVolumeClaim:
-            claimName: pp-volumeclaim
 
       containers:
         - name: logoutput-writer
@@ -29,9 +26,11 @@ spec:
               mountPath: /shared    
 
         - name: logoutput-reader
-          image: turkeymasterr/log-output-reader:1.11
+          image: turkeymasterr/log-output-reader:2.1
+          env:
+            - name: PINGPONG_URL
+              value: http://pingpong-service:80/pings
           volumeMounts:
             - name: log-volume
               mountPath: /shared
-            - name: pingpong-data
-              mountPath: /data
+

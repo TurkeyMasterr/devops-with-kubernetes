@@ -14,15 +14,6 @@ spec:
         app: pingpong
     
     spec:
-      volumes:
-      - name: pingpong-data
-        persistentVolumeClaim:
-          claimName: pp-volumeclaim
-
       containers:
       - name: pingpong
-        image: turkeymasterr/ping-pong:1.11.1
-        volumeMounts:
-        - name: pingpong-data
-          mountPath: /data
-        
+        image: turkeymasterr/ping-pong:2.1

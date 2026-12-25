@@ -1,10 +1,10 @@
 # Ping-pong
-Returns "pong N" on GET /pingpong and saves the request count to /data/pingpong.txt.
-/data is a persistent volume shared with log_output, so the count survives a pod restart.
+- GET /pingpong returns "pong N" and adds 1 to the count
+- GET /pings returns only the count, used by log_output inside the cluster
+
+The count is kept in memory, so it starts again from 0 when the pod is replaced.
 
 ## Deploy
 Run from the repo root:
 
-docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/kube
-kubectl apply -f storage/
 kubectl apply -f ping_pong/manifests/
