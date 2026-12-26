@@ -7,4 +7,5 @@ One pod with two containers that share an emptyDir volume mounted at /shared.
 ## Deploy
 Run from the repo root. Deploy ping_pong as well, or /status returns an error.
 
+kubectl create namespace exercises
 kubectl apply -f log_output/manifests/
