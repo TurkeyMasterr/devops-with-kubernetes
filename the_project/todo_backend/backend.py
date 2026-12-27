@@ -1,5 +1,5 @@
 # TODO-BACKEND: keeps the todo list in memory (GET /todos, POST /todos)
-# Save as: the_project/todo_backend/app.py (new folder)
+# Save as: the_project/todo_backend/backend.py (replaces the 2.2 version)
 
 import json
 import os
@@ -7,8 +7,15 @@ import signal
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-PORT = int(os.environ.get("PORT", 3000))
-MAX_LENGTH = 140
+# Every setting comes from the environment. There are no defaults here on purpose:
+# if one is missing, stop at once and name it, so the problem shows in kubectl logs
+REQUIRED = ["PORT"]
+missing = [name for name in REQUIRED if not os.environ.get(name)]
+if missing:
+    sys.exit(f"Missing environment variables: {', '.join(missing)}")
+
+PORT = int(os.environ["PORT"])
+MAX_LENGTH = 140  # a rule of the app, not a setting
 
 # Kept in memory only: a restart of this process empties the list
 todos = []

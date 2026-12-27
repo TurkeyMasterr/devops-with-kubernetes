@@ -1,5 +1,5 @@
 # TODO-APP: serves the web page and the picture, and gets the todos from todo-backend
-# Save as: the_project/todo_app/app.py (replaces the 1.13 version)
+# Save as: the_project/todo_app/app.py (replaces the 2.2 version)
 
 import html
 import json
@@ -11,13 +11,18 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-PORT = int(os.environ.get("PORT", 3000))
-IMAGE_FILE = os.environ.get("IMAGE_FILE", "/data/image.jpg")
-IMAGE_URL = os.environ.get("IMAGE_URL", "https://picsum.photos/1200")
-IMAGE_MAX_AGE = int(os.environ.get("IMAGE_MAX_AGE", 600))  # seconds
+# Every setting comes from the environment. There are no defaults here on purpose:
+# if one is missing, stop at once and name it, so the problem shows in kubectl logs
+REQUIRED = ["PORT", "TODO_BACKEND_URL", "IMAGE_URL", "IMAGE_FILE", "IMAGE_MAX_AGE"]
+missing = [name for name in REQUIRED if not os.environ.get(name)]
+if missing:
+    sys.exit(f"Missing environment variables: {', '.join(missing)}")
 
-# Full address of the todo-backend list, set in the Deployment
-TODO_BACKEND_URL = os.environ.get("TODO_BACKEND_URL")
+PORT = int(os.environ["PORT"])
+TODO_BACKEND_URL = os.environ["TODO_BACKEND_URL"]  # full address of the todo list
+IMAGE_URL = os.environ["IMAGE_URL"]  # where new pictures come from
+IMAGE_FILE = os.environ["IMAGE_FILE"]  # where the picture is saved, inside the volume
+IMAGE_MAX_AGE = int(os.environ["IMAGE_MAX_AGE"])  # seconds
 
 PAGE = """<!DOCTYPE html>
 <html>
@@ -127,10 +132,6 @@ class Handler(BaseHTTPRequestHandler):
 
 # Python as PID 1 ignores SIGTERM, so without this every pod delete hangs ~30 s
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-
-# Stop at once if a setting is missing, so the problem shows in kubectl logs
-if not TODO_BACKEND_URL:
-    sys.exit("TODO_BACKEND_URL is not set")
 
 # Stop at once if the volume is missing or read-only, so the problem shows in kubectl logs
 folder = os.path.dirname(IMAGE_FILE)

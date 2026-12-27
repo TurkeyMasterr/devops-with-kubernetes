@@ -25,12 +25,11 @@ spec:
 
       containers:
         - name: todo-app
-          image: turkeymasterr/todo-app:2.2
-          env:
-            - name: TODO_BACKEND_URL
-              value: http://todo-backend-service:80/todos
-            - name: PORT
-              value: "3000"
+          image: turkeymasterr/todo-app:2.6
+          envFrom:
+            - configMapRef:
+                name: todo-app-config
+
           volumeMounts:
             - name: todo-volume
               mountPath: /data
