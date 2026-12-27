@@ -18,6 +18,9 @@ spec:
       volumes:
         - name: log-volume
           emptyDir: {}
+        - name: config-volume
+          configMap:
+            name: logoutput-config
 
       containers:
         - name: logoutput-writer
@@ -27,11 +30,18 @@ spec:
               mountPath: /shared    
 
         - name: logoutput-reader
-          image: turkeymasterr/log-output-reader:2.1
+          image: turkeymasterr/log-output-reader:2.5
           env:
             - name: PINGPONG_URL
               value: http://pingpong-service:80/pings
+            - name: MESSAGE
+              valueFrom:
+                configMapKeyRef:
+                  name: logoutput-config
+                  key: MESSAGE
           volumeMounts:
             - name: log-volume
               mountPath: /shared
+            - name: config-volume
+              mountPath: /config
 
