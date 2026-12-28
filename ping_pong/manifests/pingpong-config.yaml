@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pingpong-config
+  namespace: exercises
+
+data:
+  PGHOST: postgres-svc
+  PGUSER: postgres
+  PGDATABASE: postgres
+

@@ -2,10 +2,14 @@
 - GET /pingpong returns "pong N" and adds 1 to the count
 - GET /pings returns only the count, used by log_output inside the cluster
 
-The count is kept in memory, so it starts again from 0 when the pod is replaced.
+The count is saved in a Postgres database, which runs as a StatefulSet with one replica and its own volume. It survives when the pods are replaced.
+
+- settings: the ConfigMap pingpong-config provides PGHOST, PGUSER and PGDATABASE
+- password: comes from the Secret postgres-secret, which is not in this repo
 
 ## Deploy
 Run from the repo root:
 
 kubectl create namespace exercises
+kubectl create secret generic postgres-secret -n exercises --from-literal=POSTGRES_PASSWORD=<your-password>
 kubectl apply -f ping_pong/manifests/
