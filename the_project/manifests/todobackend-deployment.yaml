@@ -17,7 +17,16 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: turkeymasterr/todo-backend:2.6
+          image: turkeymasterr/todo-backend:2.8.1
           env:
             - name: PORT
               value: "3000"
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: backenddb-secret
+                  key: db-password
+          envFrom:
+            - configMapRef:
+                name: todobackend-config
+

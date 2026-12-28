@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todobackend-config
+  namespace: project
+
+data:
+  PGHOST: postgres-svc
+  PGUSER: postgres
+  PGDATABASE: postgres
