@@ -1,5 +1,5 @@
 # TODO-APP: serves the web page and the picture, and gets the todos from todo-backend
-# Save as: the_project/todo_app/app.py (replaces the 2.2 version)
+# Save as: the_project/todo_app/app.py (replaces the 2.6 version)
 
 import html
 import json
@@ -24,9 +24,18 @@ IMAGE_URL = os.environ["IMAGE_URL"]  # where new pictures come from
 IMAGE_FILE = os.environ["IMAGE_FILE"]  # where the picture is saved, inside the volume
 IMAGE_MAX_AGE = int(os.environ["IMAGE_MAX_AGE"])  # seconds
 
+# Always dark, whatever the browser or laptop is set to.
+# color-scheme makes the browser's own parts (input, button, scrollbar) dark too
+STYLE = """<style>
+      :root { color-scheme: dark; }
+      body { background: #121212; color: #e8e8e8; font-family: sans-serif; margin: 2rem; }
+      img { max-width: 100%; border-radius: 8px; }
+      form { margin: 1rem 0; }
+    </style>"""
+
 PAGE = """<!DOCTYPE html>
 <html>
-  <head><meta charset="utf-8"><title>Todo app</title></head>
+  <head><meta charset="utf-8"><title>Todo app</title><!-- STYLE --></head>
   <body>
     <h1>Todo app</h1>
     <img src="/image" alt="Random picture" width="600">
@@ -38,7 +47,7 @@ PAGE = """<!DOCTYPE html>
     <p>Served from Kubernetes.</p>
   </body>
 </html>
-"""
+""".replace("<!-- STYLE -->", STYLE)
 
 
 def call_backend(new_todo=None):
@@ -82,6 +91,12 @@ def fetch_image():
 
 
 class Handler(BaseHTTPRequestHandler):
+    # Python's built-in error page is white, so give it the same style.
+    # It is a % template, which is why the % in the style is doubled
+    error_message_format = BaseHTTPRequestHandler.error_message_format.replace(
+        "</head>", STYLE.replace("%", "%%") + "</head>"
+    )
+
     def do_GET(self):
         if self.path == "/":
             self.reply("text/html; charset=utf-8", render_page())

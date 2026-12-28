@@ -25,7 +25,7 @@ spec:
 
       containers:
         - name: todo-app
-          image: turkeymasterr/todo-app:2.6
+          image: turkeymasterr/todo-app:2.9.2
           envFrom:
             - configMapRef:
                 name: todo-app-config
