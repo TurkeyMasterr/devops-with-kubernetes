@@ -1,5 +1,5 @@
 # TODO-BACKEND: keeps the todo list in Postgres (GET /todos, POST /todos)
-# Save as: the_project/todo_backend/backend.py (replaces the 2.6 version)
+# Save as: the_project/todo_backend/backend.py (replaces the 2.8 version)
 
 import json
 import os
@@ -21,6 +21,13 @@ if missing:
 
 PORT = int(os.environ["PORT"])
 MAX_LENGTH = 140  # a rule of the app, not a setting
+
+
+def log_todo(result, text):
+    """Prints one line per todo sent to the backend, for example:
+    todo rejected length=141 text="aaa..."
+    json.dumps keeps a todo with line breaks on one line, so it stays one entry in Loki."""
+    print(f"todo {result} length={len(text)} text={json.dumps(text, ensure_ascii=False)}", flush=True)
 
 
 def query(sql, params=()):
@@ -59,13 +66,16 @@ class Handler(BaseHTTPRequestHandler):
         try:
             text = json.loads(body)["text"].strip()
         except (ValueError, KeyError, TypeError, AttributeError):
+            log_todo("invalid", body.decode(errors="replace"))
             self.reply(400, {"error": 'send JSON like {"text": "Buy milk"}'})
             return
         # The browser checks the length too, but anyone can skip the browser
         if not 1 <= len(text) <= MAX_LENGTH:
+            log_todo("rejected", text)
             self.reply(400, {"error": f"a todo needs 1 to {MAX_LENGTH} characters"})
             return
 
+        log_todo("accepted", text)
         # %s keeps the text apart from the SQL, so a todo can never run as a command
         self.reply_from_database(
             201, lambda: query("INSERT INTO todos (text) VALUES (%s) RETURNING id, text", (text,))[0]

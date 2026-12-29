@@ -20,3 +20,25 @@ Open http://localhost:8081 (k3d cluster created with `-p 8081:80@loadbalancer`).
 To run the CronJob without waiting for the next hour:
 
     kubectl create job todo-test-1 --from=cronjob/todo-cronjob -n project
+
+## Logging and monitoring
+
+todo-backend prints one line for every todo it receives: `todo accepted`, `todo rejected` (empty or over 140 characters) or `todo invalid` (not proper JSON), with the length and the text.
+
+Prometheus, Loki, Alloy and Grafana run in the namespace `monitoring`. They are installed with Helm, using the values files in `monitoring/`:
+
+```
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo add grafana https://grafana.github.io/helm-charts
+helm repo update
+cd monitoring
+helm upgrade --install prom prometheus-community/prometheus -n monitoring --create-namespace --values prom-values.yaml
+helm upgrade --install loki grafana/loki -n monitoring --values loki-values.yaml
+helm upgrade --install k8smon grafana/k8s-monitoring -n monitoring --values k8smon-values.yaml
+helm upgrade --install grafana grafana/grafana -n monitoring --values grafana-values.yaml
+kubectl port-forward -n monitoring svc/grafana 3000:80
+```
+
+Open http://localhost:3000, go to Explore, pick Loki and run:
+
+    {namespace="project"}
