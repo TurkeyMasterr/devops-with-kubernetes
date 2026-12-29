@@ -1,0 +1,35 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: dwk-cluster
+  region: eu-north-1
+  version: "1.36"          # older versions out of standard support cost $0.50 more per hour
+
+autoModeConfig:
+  enabled: false           # no automatic choice of servers
+
+vpc:
+  nat:
+    gateway: Disable       # saves about $0.05 per hour
+
+managedNodeGroups:
+  - name: workers
+    instanceType: t3.small
+    desiredCapacity: 3
+    minSize: 1
+    maxSize: 4
+    volumeSize: 20         # GB of disk per server
+
+addonsConfig:
+  autoApplyPodIdentityAssociations: true   # gives the add-ons their AWS permissions
+
+addons:
+  - name: eks-pod-identity-agent
+  - name: vpc-cni
+  - name: coredns
+  - name: kube-proxy
+  - name: aws-ebs-csi-driver               # creates disks for PersistentVolumeClaims
+    configurationValues: |-
+      defaultStorageClass:
+        enabled: true

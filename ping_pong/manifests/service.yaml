@@ -4,6 +4,7 @@ metadata:
   namespace: exercises
   name: pingpong-service
 spec:
+  type: LoadBalancer
   selector:
     app: pingpong
   ports:
