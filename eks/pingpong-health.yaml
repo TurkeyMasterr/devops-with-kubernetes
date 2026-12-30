@@ -1,0 +1,15 @@
+# AWS only: the load balancer checks /healthz on ping-pong instead of /.
+# On / every check would count as a ping.
+# targetType ip still comes from the default in gateway-class.yaml.
+apiVersion: gateway.k8s.aws/v1
+kind: TargetGroupConfiguration
+metadata:
+  name: pingpong-health
+  namespace: exercises
+spec:
+  targetReference:
+    name: pingpong-service
+  defaultConfiguration:
+    healthCheckConfig:
+      healthCheckPath: /healthz
+

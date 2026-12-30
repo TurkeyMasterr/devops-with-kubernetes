@@ -17,6 +17,7 @@ One Gateway exposes both apps. The HTTPRoute sends /status to log_output and /pi
 - eks/gateway-class.yaml: the GatewayClass and its AWS settings (public load balancer, traffic goes straight to the pods)
 - manifests/gateway.yaml: listens for HTTP on port 80
 - manifests/route.yaml: which path goes to which Service
+- eks/pingpong-health.yaml: makes the load balancer check /healthz on ping-pong, so health checks don't add to the count
 
 Create the cluster, then install the Gateway API resource types and the controller. The resource types come first because the controller only looks for them when it starts:
 
@@ -27,7 +28,7 @@ helm repo add eks https://aws.github.io/eks-charts
 VPC_ID=$(aws eks describe-cluster --name dwk-cluster --region eu-north-1 --query cluster.resourcesVpcConfig.vpcId --output text)
 helm install aws-load-balancer-controller eks/aws-load-balancer-controller -n kube-system --version 3.6.3 --set clusterName=dwk-cluster --set serviceAccount.create=false --set serviceAccount.name=aws-load-balancer-controller --set region=eu-north-1 --set vpcId=$VPC_ID
 kubectl create namespace exercises
-kubectl apply -f eks/gateway-class.yaml
+kubectl apply -f eks/gateway-class.yaml -f eks/pingpong-health.yaml
 ```
 
 Deploy both apps, then get the public address:
