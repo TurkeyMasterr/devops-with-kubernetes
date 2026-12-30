@@ -1,0 +1,32 @@
+# AWS settings for the Gateway. Same two choices as the Ingress annotations in 3.2.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass                         # like ingressClassName: alb
+metadata:
+  name: aws-alb
+spec:
+  controllerName: gateway.k8s.aws/alb      # the AWS Load Balancer Controller handles this class
+  parametersRef:
+    group: gateway.k8s.aws
+    kind: LoadBalancerConfiguration
+    name: public-alb
+    namespace: exercises
+---
+apiVersion: gateway.k8s.aws/v1
+kind: LoadBalancerConfiguration
+metadata:
+  name: public-alb
+  namespace: exercises
+spec:
+  scheme: internet-facing                  # default is internal
+  defaultTargetGroupConfiguration:
+    name: pod-ip-targets
+---
+apiVersion: gateway.k8s.aws/v1
+kind: TargetGroupConfiguration
+metadata:
+  name: pod-ip-targets
+  namespace: exercises
+spec:
+  defaultConfiguration:
+    targetType: ip                         # default is instance, which needs NodePort Services
+

@@ -14,4 +14,4 @@ kubectl create namespace exercises
 kubectl create secret generic postgres-secret -n exercises --from-literal=POSTGRES_PASSWORD=<your-password>
 kubectl apply -f ping_pong/manifests/
 
-Exposed through the Ingress in log_output/manifests. For AWS, see log_output/README.md.
+Exposed through the Gateway in log_output/manifests. For AWS, see log_output/README.md.
