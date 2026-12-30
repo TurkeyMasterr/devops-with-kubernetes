@@ -30,7 +30,7 @@ spec:
               mountPath: /shared    
 
         - name: logoutput-reader
-          image: turkeymasterr/log-output-reader:2.5
+          image: turkeymasterr/log-output-reader:3.2
           env:
             - name: PINGPONG_URL
               value: http://pingpong-service:80/pings

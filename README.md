@@ -25,3 +25,4 @@
 - [2.9](https://github.com/TurkeyMasterr/devops-with-kubernetes/tree/2.9)
 - [2.10](https://github.com/TurkeyMasterr/devops-with-kubernetes/tree/2.10)
 - [3.1](https://github.com/TurkeyMasterr/devops-with-kubernetes/tree/3.1)
+- [3.2](https://github.com/TurkeyMasterr/devops-with-kubernetes/tree/3.2)

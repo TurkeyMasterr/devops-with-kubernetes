@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: pingpong
-        image: turkeymasterr/ping-pong:2.7.1
+        image: turkeymasterr/ping-pong:3.2
         envFrom:
           - configMapRef:
               name: pingpong-config

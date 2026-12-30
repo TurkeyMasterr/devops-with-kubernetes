@@ -24,8 +24,14 @@ const getCount = async () => {
   return (await response.text()).trim()
 }
 
+// GET / returns "ok" (for the cloud load balancer's health check)
 // GET /status returns the file content, MESSAGE, the newest log line and the number of ping-pong requests
 const server = http.createServer(async (req, res) => {
+  if (req.method === 'GET' && req.url === '/') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' })
+    return res.end('ok\n')
+  }
+
   if (req.method !== 'GET' || req.url !== '/status') {
     res.writeHead(404, { 'Content-Type': 'text/plain' })
     return res.end('Not found\n')
@@ -66,5 +72,4 @@ const server = http.createServer(async (req, res) => {
 server.listen(port, () => console.log(`Server started in port ${port}, asking ${pingpongUrl} for the count`))
 
 process.on('SIGTERM', () => process.exit(0))
-
 

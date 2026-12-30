@@ -21,6 +21,14 @@ managedNodeGroups:
     maxSize: 4
     volumeSize: 20         # GB of disk per server
 
+iam:
+  podIdentityAssociations:
+    - namespace: kube-system               # lets the load balancer controller create AWS load balancers
+      serviceAccountName: aws-load-balancer-controller
+      createServiceAccount: true
+      wellKnownPolicies:
+        awsLoadBalancerController: true
+
 addonsConfig:
   autoApplyPodIdentityAssociations: true   # gives the add-ons their AWS permissions
 

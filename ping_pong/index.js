@@ -1,4 +1,4 @@
-// App: ping-pong (exercise 2.7)
+// App: ping-pong (exercise 3.2)
 // Save as: ping_pong/index.js
 const http = require('http')
 const { Pool } = require('pg')
@@ -35,6 +35,7 @@ const getCount = async () => {
   return result.rows[0].count
 }
 
+// GET / returns "ok" (for the cloud load balancer's health check; does not touch the count)
 // GET /pingpong returns "pong N", then adds 1 (for people, through the Ingress)
 // GET /pings returns only the count (for the log output app, inside the cluster)
 const server = http.createServer(async (req, res) => {
@@ -44,7 +45,9 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
-    if (req.method === 'GET' && req.url === '/pingpong') {
+    if (req.method === 'GET' && req.url === '/') {
+      reply(200, 'ok\n')
+    } else if (req.method === 'GET' && req.url === '/pingpong') {
       reply(200, `pong ${await addPing()}\n`)
     } else if (req.method === 'GET' && req.url === '/pings') {
       reply(200, String(await getCount()))
