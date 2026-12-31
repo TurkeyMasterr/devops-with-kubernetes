@@ -14,10 +14,43 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: docker/login-action@v4
+        with:
+          username: turkeymasterr
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      
+      # Docker build steps
+      - name: Build and push todo-app
+        run: |
+          docker build -t turkeymasterr/todo-app:${{ github.sha }} the_project/todo_app
+          docker push turkeymasterr/todo-app:${{ github.sha }}
+
+      - name: Build and push todo-backend
+        run: |
+          docker build -t turkeymasterr/todo-backend:${{ github.sha }} the_project/todo_backend
+          docker push turkeymasterr/todo-backend:${{ github.sha }}
+
+      - name: Build and push cronjob
+        run: |
+          docker build -t turkeymasterr/todo-cronjob:${{ github.sha }} the_project/todo_cronjob
+          docker push turkeymasterr/todo-cronjob:${{ github.sha }}
+      
+      # Docker build finish
+      
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::795589210672:role/github-deploy
           aws-region: eu-north-1
 
       - run: aws eks update-kubeconfig --name dwk-cluster
-      - run: kubectl get pods -n project
+
+      - name: Deploy
+        run: |
+          cd the_project
+          kustomize edit set image turkeymasterr/todo-app{{ github.sha }}
+          kustomize edit set image turkeymasterr/todo-backend:${{ github.sha }}
+          kustomize edit set image turkeymasterr/todo-cronjob:${{ github.sha }}
+          kubectl apply -k
+          kubectl rollout status deployment todo-app -n project --timeout=180s  
+          kubectl rollout status deployment todo-backend -n project --timeout=180s
+          kubectl get pods -n project
