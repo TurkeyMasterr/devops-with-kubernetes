@@ -24,11 +24,15 @@ To run the CronJob without waiting for the next hour:
 
 ## Automatic deployment
 
-Every push to `main` runs `.github/workflows/main.yaml`. It builds the three images, pushes them to Docker Hub tagged with the commit SHA, and deploys them to EKS with Kustomize.
+Every push to any branch runs `.github/workflows/main.yaml`. It builds the three images, pushes them to Docker Hub tagged with the commit SHA, and deploys them to EKS with Kustomize.
 
-GitHub logs in to AWS with OIDC, so no AWS key is stored. The role can only be used from the `main` branch of this repo and can only change the namespace `project`.
+Each branch gets its own environment. `main` is deployed to the namespace `project`, and every other branch to a namespace with the branch's name. The workflow creates the namespace and its database secret if they don't exist. The password comes from the GitHub secret `DB_PASSWORD`.
+
+GitHub logs in to AWS with OIDC, so no AWS key is stored. The role can be used from any branch of this repo and has admin access to the cluster, because it has to create namespaces.
 
 todo-app uses the `Recreate` strategy because its volume is ReadWriteOnce: the old pod has to release the disk before the new one starts.
+
+
 
 ## Logging and monitoring
 
