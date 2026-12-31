@@ -1,0 +1,26 @@
+name: Delete environment
+
+on: delete
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  delete:
+    if: github.event.ref_type == 'branch' && github.event.ref != 'project'
+
+    runs-on: ubuntu-latest
+    env:
+      NAMESPACE:
+        ${{ github.event.ref }}
+
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::795589210672:role/github-deploy
+          aws-region: eu-north-1
+      - run: aws eks update-kubeconfig --name dwk-cluster
+
+      - name: Delete the namespace
+        run: kubectl delete namespace $NAMESPACE
