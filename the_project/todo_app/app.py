@@ -44,7 +44,7 @@ PAGE = """<!DOCTYPE html>
       <button type="submit">Send</button>
     </form>
     <!-- TODOS -->
-    <p>Served from Kubernetes.</p>
+    <p>Served from Kubernetes and deployed by Github Actions </p>
   </body>
 </html>
 """.replace("<!-- STYLE -->", STYLE)

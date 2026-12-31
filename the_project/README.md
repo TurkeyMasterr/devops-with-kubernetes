@@ -22,6 +22,14 @@ To run the CronJob without waiting for the next hour:
 
     kubectl create job todo-test-1 --from=cronjob/todo-cronjob -n project
 
+## Automatic deployment
+
+Every push to `main` runs `.github/workflows/main.yaml`. It builds the three images, pushes them to Docker Hub tagged with the commit SHA, and deploys them to EKS with Kustomize.
+
+GitHub logs in to AWS with OIDC, so no AWS key is stored. The role can only be used from the `main` branch of this repo and can only change the namespace `project`.
+
+todo-app uses the `Recreate` strategy because its volume is ReadWriteOnce: the old pod has to release the disk before the new one starts.
+
 ## Logging and monitoring
 
 todo-backend prints one line for every todo it receives: `todo accepted`, `todo rejected` (empty or over 140 characters) or `todo invalid` (not proper JSON), with the length and the text.
