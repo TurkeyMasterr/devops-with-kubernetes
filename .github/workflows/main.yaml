@@ -47,7 +47,7 @@ jobs:
       - name: Deploy
         run: |
           cd the_project
-          kustomize edit set image turkeymasterr/todo-app${{ github.sha }}
+          kustomize edit set image turkeymasterr/todo-app:${{ github.sha }}
           kustomize edit set image turkeymasterr/todo-backend:${{ github.sha }}
           kustomize edit set image turkeymasterr/todo-cronjob:${{ github.sha }}
           kubectl apply -k .
