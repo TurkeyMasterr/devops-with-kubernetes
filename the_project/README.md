@@ -7,15 +7,16 @@ Todo app: two Python HTTP servers, a Postgres database and an hourly CronJob.
 
 Settings: todo-app uses the ConfigMap todo-app-config. todo-backend gets PGHOST, PGUSER and PGDATABASE from the ConfigMap todobackend-config, PORT from its Deployment, and the password from the Secret backenddb-secret, which is not in this repo.
 
+The project is deployed with Kustomize: `kustomization.yaml` lists all the manifests. It runs on AWS EKS instead of GKE. The cluster is created from `eks/cluster.yaml` and needs the AWS Load Balancer Controller for the Ingress. `eks-todo.png` shows the app running there.
+
 ```
-docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/todo
 kubectl create namespace project
 kubectl create secret generic backenddb-secret -n project --from-literal=db-password=<your-password>
-kubectl apply -f storage/
-kubectl apply -f the_project/manifests/
+kubectl apply -k the_project
+kubectl get ingress -n project
 ```
 
-Open http://localhost:8081 (k3d cluster created with `-p 8081:80@loadbalancer`).
+Open the address shown by the last command.
 
 To run the CronJob without waiting for the next hour:
 
