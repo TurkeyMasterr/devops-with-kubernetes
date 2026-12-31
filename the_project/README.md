@@ -55,5 +55,30 @@ kubectl port-forward -n monitoring svc/grafana 3000:80
 ```
 
 Open http://localhost:3000, go to Explore, pick Loki and run:
-
     {namespace="project"}
+
+
+Backups, Maintenance, Setup work
+
+
+## Database: RDS or our own Postgres
+
+### Backups
+
+Our own Postgres doesn't make backups. We have to set them up ourselves, and a restore only brings back what existed when the backup was made, so newer items are lost for good.
+
+A managed database like RDS makes backups automatically. We can restore to a chosen moment, usually up to about the last five minutes. The restore creates a new database, and we then point the app at it.
+
+### Maintenance
+
+Postgres requires manual updates to the yaml file. Downtime expected, and any vulnerabilities discovered in a version affect the app until fixed.
+
+RDS is a managed database, and upgrades minor versions automatically if the option is turned on, major versions need manual updates, with some downtime.
+
+### Setup and cost
+
+DIY is a pod in my EKS cluster, an EBS disk a yaml file asks for that I have to write myself and manually managing backups. Costs less for less convenience. (about $0.08 per GB a month for the disk)
+
+RDS is a server that AWS runs, the storage is part of RDS, and backups managed by AWS through settings of my choice. Costs more for more convenience. (about $12 a month for the smallest server, plus $0.12 per GB)
+
+For the todo app I would run Postgres ourselves. It is a simple app, so losing up to a day of todos is acceptable, and RDS costs much more. Writing the files by hand also teaches me more. For an app with real customers I would choose RDS.
