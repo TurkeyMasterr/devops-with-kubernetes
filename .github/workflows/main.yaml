@@ -1,0 +1,23 @@
+name: Release project
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::795589210672:role/github-deploy
+          aws-region: eu-north-1
+
+      - run: aws eks update-kubeconfig --name dwk-cluster
+      - run: kubectl get pods -n project
