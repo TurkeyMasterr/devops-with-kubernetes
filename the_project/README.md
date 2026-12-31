@@ -28,6 +28,8 @@ Every push to any branch runs `.github/workflows/main.yaml`. It builds the three
 
 Each branch gets its own environment. `main` is deployed to the namespace `project`, and every other branch to a namespace with the branch's name. The workflow creates the namespace and its database secret if they don't exist. The password comes from the GitHub secret `DB_PASSWORD`.
 
+Deleting a branch runs `.github/workflows/delete.yaml`, which deletes the namespace with the branch's name and everything in it. It skips deleted tags and never deletes `project`, because that namespace belongs to `main`.
+
 GitHub logs in to AWS with OIDC, so no AWS key is stored. The role can be used from any branch of this repo and has admin access to the cluster, because it has to create namespaces.
 
 todo-app uses the `Recreate` strategy because its volume is ReadWriteOnce: the old pod has to release the disk before the new one starts.
