@@ -2,7 +2,7 @@ name: Release project
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
 
 permissions:
   contents: read
@@ -11,6 +11,9 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      NAMESPACE: ${{ github.ref_name == 'main' && 'project' || github.ref_name }}
+    
     steps:
       - uses: actions/checkout@v7
 
@@ -50,7 +53,10 @@ jobs:
           kustomize edit set image turkeymasterr/todo-app:${{ github.sha }}
           kustomize edit set image turkeymasterr/todo-backend:${{ github.sha }}
           kustomize edit set image turkeymasterr/todo-cronjob:${{ github.sha }}
+          kustomize edit set namespace $NAMESPACE
+          kubectl create namespace $NAMESPACE || true
+          kubectl create secret generic backenddb-secret -n $NAMESPACE --from-literal=db-password=${{ secrets.DB_PASSWORD }} || true
           kubectl apply -k .
-          kubectl rollout status deployment todo-app -n project --timeout=180s  
-          kubectl rollout status deployment todo-backend -n project --timeout=180s
-          kubectl get pods -n project
+          kubectl rollout status deployment todo-app -n $NAMESPACE --timeout=180s  
+          kubectl rollout status deployment todo-backend -n $NAMESPACE --timeout=180s
+          kubectl get pods -n $NAMESPACE
