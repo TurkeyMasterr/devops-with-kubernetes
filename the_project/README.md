@@ -57,10 +57,6 @@ kubectl port-forward -n monitoring svc/grafana 3000:80
 Open http://localhost:3000, go to Explore, pick Loki and run:
     {namespace="project"}
 
-
-Backups, Maintenance, Setup work
-
-
 ## Database: RDS or our own Postgres
 
 ### Backups
